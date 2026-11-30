@@ -1,0 +1,19 @@
+
+{
+  "name": "smart-greenhouse",
+  "version": "1.0.0",
+  "description": "Smart Greenhouse berbasis ESP32 dan Firebase",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "chart.js": "^4.4.7",
+    "firebase": "^12.6.0"
+  },
+  "devDependencies": {
+    "vite": "^7.2.2"
+  }
+}

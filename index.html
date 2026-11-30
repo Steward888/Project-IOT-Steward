@@ -1,0 +1,464 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Greenhouse Dashboard</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f1f5f9;
+      color: #1e293b;
+    }
+
+    .login-container {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-box {
+      background: white;
+      padding: 30px;
+      border-radius: 15px;
+      width: 100%;
+      max-width: 380px;
+      box-shadow: 0 5px 20px #00000015;
+    }
+
+    h1, h2 {
+      margin-bottom: 15px;
+    }
+
+    .login-box p {
+      color: #64748b;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 13px;
+      margin-bottom: 15px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+    }
+
+    button {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 8px;
+      background: #15803d;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #166534;
+    }
+
+    .login-box button {
+      width: 100%;
+    }
+
+    #loginMessage {
+      margin-top: 15px;
+      color: #dc2626;
+    }
+
+    #dashboard {
+      display: none;
+      padding: 25px;
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 25px;
+    }
+
+    .header p {
+      color: #64748b;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 18px;
+      margin-bottom: 25px;
+    }
+
+    .card {
+      background: white;
+      padding: 22px;
+      border-radius: 12px;
+      box-shadow: 0 3px 12px #0000000c;
+    }
+
+    .card h3 {
+      font-size: 15px;
+      color: #64748b;
+      margin-bottom: 12px;
+    }
+
+    .value {
+      font-size: 28px;
+      font-weight: bold;
+      color: #15803d;
+    }
+
+    .status {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #64748b;
+    }
+
+    .led-on {
+      color: #16a34a;
+    }
+
+    .led-off {
+      color: #dc2626;
+    }
+
+    .chart-box {
+      background: white;
+      padding: 22px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      box-shadow: 0 3px 12px #0000000c;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 300px;
+    }
+
+    .footer {
+      text-align: center;
+      color: #64748b;
+      padding: 20px;
+      font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+      #dashboard {
+        padding: 15px;
+      }
+
+      .header {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- HALAMAN LOGIN -->
+  <div class="login-container" id="loginPage">
+    <div class="login-box">
+      <h2>🌱 Smart Greenhouse</h2>
+      <p>Silakan login untuk memantau kondisi greenhouse.</p>
+
+      <form id="loginForm">
+        <input
+          type="email"
+          id="email"
+          placeholder="Email"
+          required
+        >
+
+        <input
+          type="password"
+          id="password"
+          placeholder="Password"
+          required
+        >
+
+        <button type="submit">Login</button>
+      </form>
+
+      <div id="loginMessage"></div>
+    </div>
+  </div>
+
+  <!-- HALAMAN DASHBOARD -->
+  <div id="dashboard">
+
+    <div class="header">
+      <div>
+        <h1>🌱 Smart Greenhouse</h1>
+        <p>Monitoring sensor secara real-time</p>
+      </div>
+
+      <button id="logoutButton">Logout</button>
+    </div>
+
+    <!-- KARTU SENSOR -->
+    <div class="cards">
+
+      <div class="card">
+        <h3>🌡️ Suhu</h3>
+        <div class="value" id="temperature">-- °C</div>
+        <div class="status">Suhu udara</div>
+      </div>
+
+      <div class="card">
+        <h3>💧 Kelembaban Udara</h3>
+        <div class="value" id="humidity">-- %</div>
+        <div class="status">DHT22</div>
+      </div>
+
+      <div class="card">
+        <h3>🌱 Kelembaban Tanah</h3>
+        <div class="value" id="soilMoisture">-- %</div>
+        <div class="status" id="soilStatus">Menunggu data</div>
+      </div>
+
+      <div class="card">
+        <h3>☀️ Intensitas Cahaya</h3>
+        <div class="value" id="lightLevel">-- %</div>
+        <div class="status" id="lightStatus">Menunggu data</div>
+      </div>
+
+      <div class="card">
+        <h3>💡 Status LED</h3>
+        <div class="value" id="led">--</div>
+        <div class="status">Lampu tumbuh</div>
+      </div>
+
+    </div>
+
+    <!-- GRAFIK SUHU -->
+    <div class="chart-box">
+      <h2>Grafik Suhu</h2>
+      <div class="chart-container">
+        <canvas id="temperatureChart"></canvas>
+      </div>
+    </div>
+
+    <!-- GRAFIK KELEMBABAN TANAH -->
+    <div class="chart-box">
+      <h2>Grafik Kelembaban Tanah</h2>
+      <div class="chart-container">
+        <canvas id="soilChart"></canvas>
+      </div>
+    </div>
+
+    <div class="footer">
+      Smart Greenhouse IoT | ESP32 + Firebase
+    </div>
+
+  </div>
+
+  <script type="module">
+    import { auth, database } from "./firebase.js";
+
+    import {
+      signInWithEmailAndPassword,
+      onAuthStateChanged,
+      signOut
+    } from "firebase/auth";
+
+    import {
+      ref,
+      onValue
+    } from "firebase/database";
+
+    import Chart from "chart.js/auto";
+
+    const loginPage = document.getElementById("loginPage");
+    const dashboard = document.getElementById("dashboard");
+    const loginForm = document.getElementById("loginForm");
+    const loginMessage = document.getElementById("loginMessage");
+
+    // LOGIN
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+
+      try {
+        await signInWithEmailAndPassword(auth, email, password);
+        loginMessage.textContent = "";
+      } catch (error) {
+        loginMessage.textContent = "Login gagal: " + error.message;
+      }
+    });
+
+    // LOGOUT
+    document.getElementById("logoutButton").addEventListener("click", async () => {
+      try {
+        await signOut(auth);
+      } catch (error) {
+        alert("Gagal logout: " + error.message);
+      }
+    });
+
+    // GRAFIK
+    const labels = [];
+    const temperatureData = [];
+    const soilData = [];
+
+    const temperatureChart = new Chart(
+      document.getElementById("temperatureChart"),
+      {
+        type: "line",
+        data: {
+          labels,
+          datasets: [{
+            label: "Suhu (°C)",
+            data: temperatureData,
+            borderColor: "#ef4444",
+            backgroundColor: "#ef444422",
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false
+        }
+      }
+    );
+
+    const soilChart = new Chart(
+      document.getElementById("soilChart"),
+      {
+        type: "line",
+        data: {
+          labels: [...labels],
+          datasets: [{
+            label: "Kelembaban Tanah (%)",
+            data: soilData,
+            borderColor: "#16a34a",
+            backgroundColor: "#16a34a22",
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false
+        }
+      }
+    );
+
+    // STATUS TANAH
+    function getSoilStatus(value) {
+      if (value < 30) return "Kering";
+      if (value <= 70) return "Cukup";
+      return "Basah";
+    }
+
+    // STATUS CAHAYA
+    function getLightStatus(value) {
+      if (value < 30) return "Redup";
+      if (value <= 70) return "Cukup";
+      return "Terang";
+    }
+
+    let stopListening = null;
+
+    // MEMBACA DATA FIREBASE REALTIME
+    function startMonitoring() {
+      const sensorRef = ref(database, "greenhouse/sensors");
+
+      stopListening = onValue(sensorRef, (snapshot) => {
+        if (!snapshot.exists()) {
+          loginMessage.textContent = "Belum ada data sensor di Firebase.";
+          return;
+        }
+
+        const data = snapshot.val();
+
+        const temperature = Number(data.temperature);
+        const humidity = Number(data.humidity);
+        const soil = Number(data.soilMoisture);
+        const light = Number(data.lightLevel);
+
+        document.getElementById("temperature").textContent =
+          temperature.toFixed(1) + " °C";
+
+        document.getElementById("humidity").textContent =
+          humidity.toFixed(1) + " %";
+
+        document.getElementById("soilMoisture").textContent =
+          soil + " %";
+
+        document.getElementById("lightLevel").textContent =
+          light + " %";
+
+        document.getElementById("soilStatus").textContent =
+          "Status: " + getSoilStatus(soil);
+
+        document.getElementById("lightStatus").textContent =
+          "Status: " + getLightStatus(light);
+
+        const led = document.getElementById("led");
+        led.textContent = data.led || "--";
+        led.className = "value " +
+          (data.led === "ON" ? "led-on" : "led-off");
+
+        // UPDATE GRAFIK
+        const time = new Date().toLocaleTimeString("id-ID");
+
+        labels.push(time);
+        temperatureData.push(temperature);
+        soilData.push(soil);
+
+        if (labels.length > 20) {
+          labels.shift();
+          temperatureData.shift();
+          soilData.shift();
+        }
+
+        temperatureChart.update();
+        soilChart.data.labels = [...labels];
+        soilChart.update();
+      }, (error) => {
+        console.error("Gagal membaca Firebase:", error);
+      });
+    }
+
+    // CEK STATUS LOGIN
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        loginPage.style.display = "none";
+        dashboard.style.display = "block";
+        loginMessage.textContent = "";
+
+        if (stopListening) stopListening();
+        startMonitoring();
+
+      } else {
+        if (stopListening) {
+          stopListening();
+          stopListening = null;
+        }
+
+        dashboard.style.display = "none";
+        loginPage.style.display = "flex";
+      }
+    });
+
+  </script>
+
+</body>
+</html>
